@@ -39,5 +39,4 @@ Add scan-status verification.
 Integrate more threat intelligence sources.
 
 # Author
-
-Developed as a cybersecurity automation learning project.
+Sameer Shaik
