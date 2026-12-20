@@ -1,7 +1,20 @@
-# Workflow Architecture
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[Gmail Trigger] --> B[Edit Fields]
+    B --> C[Extracting URLs - Code]
+    C --> D[Send URL to VirusTotal]
+    D --> E[Wait]
+    E --> F[Retrieve VirusTotal Analysis]
+    F --> G{IF: Malicious Count}
+
+    G -->|Greater than 0| H[Malicious Alert - Telegram]
+    G -->|Equal to 0| I[Zero Malicious Detections - Telegram]
+```
 
 ## Workflow Execution
-
+![alt text](<Screenshots/Phishing automation workflow.png>)
 ### Step 1: Email Monitoring
 The Gmail Trigger monitors emails received under the configured Gmail label.
 
@@ -29,16 +42,4 @@ The IF node checks the `data.attributes.stats.malicious` value.
 ### Step 8: Telegram Notifications
 Based on the IF node result, the appropriate Telegram node sends a notification.
 
-## Architecture Diagram
-
-flowchart TD
-    A[Gmail Trigger] --> B[Edit Fields]
-    B --> C[Extracting URLs - Code]
-    C --> D[Send URL to VirusTotal]
-    D --> E[Wait]
-    E --> F[Retrieve VirusTotal Analysis]
-    F --> G{IF: Malicious Count}
-
-    G -->|Greater than 0| H[Malicious Alert - Telegram]
-    G -->|Equal to 0| I[Zero Malicious Detections - Telegram]
-
+![alt text](<Screenshots/Telegram alert.png>)
