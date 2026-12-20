@@ -1,47 +1,44 @@
-# System Architecture
+# Workflow Architecture
 
-## 1. Architecture Overview
-
-The phishing detection workflow follows an automated pipeline that monitors incoming emails, extracts URLs, analyzes their reputation, and sends security notifications.
-
-## 2. Workflow Components
+## Workflow Execution
 
 ### Step 1: Email Monitoring
-The Gmail Trigger node monitors incoming emails from the configured Gmail label.
+The Gmail Trigger monitors emails received under the configured Gmail label.
 
-### Step 2: URL Extraction
-The Edit Fields / Code node processes email data and extracts URLs from the email content.
+### Step 2: Email Data Preparation
+The Edit Fields node prepares the required email information for further processing.
 
-### Step 3: URL Reputation Analysis
-The HTTP Request node sends extracted URLs for analysis using the VirusTotal API.
+### Step 3: URL Extraction
+The Code node uses JavaScript to extract URLs from the email content.
 
-### Step 4: Threat Evaluation
-The IF node evaluates the VirusTotal analysis results using the malicious detection statistics.
+### Step 4: VirusTotal URL Submission
+The HTTP Request node submits the extracted URL to the VirusTotal API for reputation analysis.
 
-### Step 5: Automated Notifications
-Based on the evaluation:
+### Step 5: Wait
+The Wait node pauses execution before the workflow requests the analysis report.
 
-- **Malicious URL:** Telegram sends a phishing alert.
-- **Clean URL:** Telegram sends a notification indicating that no malicious detection was reported.
+### Step 6: Retrieve Analysis Results
+Another HTTP Request node retrieves the analysis data from VirusTotal.
 
-## 3. Architecture Flow
+### Step 7: Conditional Evaluation
+The IF node checks the `data.attributes.stats.malicious` value.
 
-```mermaid
+- If the value is greater than zero, the workflow follows the malicious-alert branch.
+- If the value is zero, the workflow follows the zero-malicious-detections branch.
+
+### Step 8: Telegram Notifications
+Based on the IF node result, the appropriate Telegram node sends a notification.
+
+## Architecture Diagram
+
 flowchart TD
-    A[Gmail Trigger] --> B[Extract Email URLs]
-    B --> C[VirusTotal API]
-    C --> D{Malicious Detection?}
-    D -->|Yes| E[Telegram Phishing Alert]
-    D -->|No| F[Telegram Clean Notification]
-```
+    A[Gmail Trigger] --> B[Edit Fields]
+    B --> C[Extracting URLs - Code]
+    C --> D[Send URL to VirusTotal]
+    D --> E[Wait]
+    E --> F[Retrieve VirusTotal Analysis]
+    F --> G{IF: Malicious Count}
 
-## 4. Security Considerations
+    G -->|Greater than 0| H[Malicious Alert - Telegram]
+    G -->|Equal to 0| I[Zero Malicious Detections - Telegram]
 
-- API credentials are stored securely in n8n.
-- Sensitive information should not be included in GitHub.
-- VirusTotal results are used for URL reputation analysis.
-- A clean VirusTotal result does not guarantee that a URL is completely safe.
-
-## 5. Project Scope
-
-This project focuses on automated phishing URL analysis and notification. It does not automatically quarantine emails or block malicious URLs.

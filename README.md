@@ -2,22 +2,42 @@
 
 ## Project Overview
 
-This project implements an automated phishing email detection and response workflow using n8n.
+This project uses n8n to automate the initial analysis of emails received through Gmail. It extracts URLs from incoming emails, checks URL reputation using the VirusTotal API, and sends notifications through a Telegram bot based on the analysis result.
 
-The workflow monitors incoming emails through Gmail, extracts URLs from email content, and analyzes their reputation using the VirusTotal API. Based on the analysis results, it sends automated security notifications through Telegram.
+## Workflow Components
 
-The main objective is to reduce manual effort in identifying suspicious email links and improve the initial phishing analysis process.
+The workflow consists of the following 9 nodes:
 
-## Objectives
+| No. | Node | Purpose |
+|---|---|---|
+| 1 | Gmail Trigger | Monitors incoming emails with the configured Gmail label. |
+| 2 | Edit Fields | Prepares and organizes the email data required by the workflow. |
+| 3 | Extracting URLs (Code) | Uses JavaScript to extract URLs from the email content. |
+| 4 | Sending Request to VT (HTTP Request) | Submits the extracted URL to the VirusTotal API for analysis. |
+| 5 | Wait | Pauses the workflow before retrieving the analysis result. |
+| 6 | Getting Scanned Data from VT (HTTP Request) | Retrieves the URL analysis report from VirusTotal. |
+| 7 | IF | Checks the malicious detection count returned by VirusTotal. |
+| 8 | If Malicious (Telegram) | Sends a Telegram notification when the URL has malicious detections. |
+| 9 | If It Is Not Malicious (Telegram) | Sends a Telegram notification when the malicious detection count is zero. |
 
-- Automate email monitoring and processing.
-- Extract URLs from incoming email content.
-- Analyze URL reputation using VirusTotal.
-- Identify potentially malicious URLs.
-- Send automated Telegram notifications based on analysis results.
 
 ## Technologies Used
-- Gmail Trigger – Monitors incoming emails and retrieves email data.
-- n8n – Workflow automation
-- VirusTotal API – URL reputation analysis
-- Telegram Bot API – Security notifications
+
+- **n8n:** Workflow automation and orchestration.
+- **Gmail Trigger:** Incoming email monitoring.
+- **JavaScript:** URL extraction and data processing.
+- **VirusTotal API:** URL reputation analysis.
+- **Telegram Bot API:** Automated security notifications.
+
+
+### Future Improvements
+
+Scan multiple URLs.
+
+Add scan-status verification.
+
+Integrate more threat intelligence sources.
+
+# Author
+
+Developed as a cybersecurity automation learning project.
